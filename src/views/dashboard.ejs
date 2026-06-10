@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Mail - Discord</title>
+        <style>
+            :root {
+                --bg: #0e1116;
+                --surface: #161b22;
+                --surface-2: #1c222b;
+                --border: #283039;
+                --border-hi: #3a4350;
+                --text: #e6edf3;
+                --muted: #8b949e;
+                --accent: #f6821f;
+                --accent-hi: #ff9933;
+                --green: #3fb950;
+                --green-bg: #132d1c;
+                --amber: #d29922;
+                --amber-bg: #2b2410;
+                --radius: 10px;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                -webkit-font-smoothing: antialiased;
+            }
+
+            .topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 24px;
+                height: 56px;
+                border-bottom: 1px solid var(--border);
+                background: var(--surface);
+                position: sticky;
+                top: 0;
+                z-index: 30;
+            }
+
+            .topbar-right {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+            }
+
+            main {
+                max-width: 1000px;
+                margin: 0 auto;
+                padding: 28px 24px 80px;
+            }
+
+            .page-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 20px;
+            }
+
+            .page-head h1 {
+                font-size: 22px;
+                margin: 0;
+                font-weight: 650;
+                letter-spacing: -.01em;
+            }
+
+            .page-head .sub {
+                color: var(--muted);
+                font-size: 13px;
+                margin-top: 3px;
+            }
+
+            button,
+            .btn {
+                font: inherit;
+                cursor: pointer;
+                border: 1px solid transparent;
+                border-radius: 8px;
+                padding: 8px 14px;
+                font-size: 13px;
+                font-weight: 550;
+                transition: .12s;
+            }
+
+            .btn-primary {
+                background: var(--accent);
+                color: #1a1206;
+                border-color: var(--accent);
+            }
+
+            .btn-primary:hover {
+                background: var(--accent-hi);
+                border-color: var(--accent-hi);
+            }
+
+            .btn-ghost {
+                background: transparent;
+                color: var(--text);
+                border-color: var(--border-hi);
+            }
+
+            .btn-ghost:hover {
+                background: var(--surface-2);
+            }
+
+            .btn-sm {
+                padding: 6px 11px;
+                font-size: 12px;
+            }
+
+            .btn-danger-ghost {
+                background: transparent;
+                color: #f0a3a3;
+                border-color: #5c2b2b;
+            }
+
+            .btn-danger-ghost:hover {
+                background: #2a1414;
+            }
+
+            a.btn {
+                text-decoration: none;
+                display: inline-block;
+            }
+
+            .pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 3px 10px;
+                border-radius: 999px;
+                font-size: 12px;
+                font-weight: 550;
+            }
+
+            .pill .pdot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+            }
+
+            .pill.ok {
+                background: var(--green-bg);
+                color: var(--green);
+            }
+
+            .pill.ok .pdot {
+                background: var(--green);
+            }
+
+            .pill.warn {
+                background: var(--amber-bg);
+                color: var(--amber);
+            }
+
+            .pill.warn .pdot {
+                background: var(--amber);
+            }
+
+            .card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+            }
+
+            .gmail-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 14px 18px;
+                margin-bottom: 22px;
+            }
+
+            .gmail-bar .left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 14px;
+            }
+
+            .list {
+                overflow: hidden;
+            }
+
+            .list-row {
+                display: grid;
+                grid-template-columns: 1.4fr 1.6fr 1.2fr auto;
+                gap: 16px;
+                align-items: center;
+                padding: 16px 18px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .list-row:last-child {
+                border-bottom: none;
+            }
+
+            .list-row:hover {
+                background: var(--surface-2);
+            }
+
+            .row-name {
+                font-weight: 600;
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 9px;
+            }
+
+            .row-name .sdot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                flex-shrink: 0;
+            }
+
+            .row-name .sdot.on {
+                background: var(--green);
+                box-shadow: 0 0 0 3px rgba(63, 185, 80, .15);
+            }
+
+            .row-name .sdot.off {
+                background: #6b727c;
+            }
+
+            .meta-line {
+                font-size: 12.5px;
+                color: var(--muted);
+                margin-top: 3px;
+                line-height: 1.5;
+            }
+
+            .chip {
+                display: inline-block;
+                background: var(--surface-2);
+                border: 1px solid var(--border);
+                padding: 2px 8px;
+                border-radius: 6px;
+                font-size: 12px;
+                color: var(--text);
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            }
+
+            .row-actions {
+                display: flex;
+                gap: 8px;
+                justify-content: flex-end;
+            }
+
+            .col-label {
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: .05em;
+                color: var(--muted);
+                margin-bottom: 4px;
+            }
+
+            .empty {
+                text-align: center;
+                padding: 56px 20px;
+            }
+
+            .empty .ico {
+                font-size: 30px;
+                opacity: .5;
+                margin-bottom: 10px;
+            }
+
+            .empty h3 {
+                margin: 0 0 6px;
+                font-size: 16px;
+            }
+
+            .empty p {
+                color: var(--muted);
+                font-size: 13px;
+                margin: 0 0 18px;
+            }
+
+            .muted {
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            label {
+                display: block;
+                font-size: 12px;
+                color: var(--muted);
+                margin-bottom: 5px;
+                font-weight: 500;
+            }
+
+            input,
+            select {
+                width: 100%;
+                padding: 9px 11px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: var(--bg);
+                color: var(--text);
+                font-size: 14px;
+                outline: none;
+                transition: .12s;
+            }
+
+            input:focus,
+            select:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px rgba(246, 130, 31, .12);
+            }
+
+            .field {
+                margin-bottom: 16px;
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0 16px;
+            }
+
+            .overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, .6);
+                backdrop-filter: blur(2px);
+                display: none;
+                align-items: flex-start;
+                justify-content: center;
+                z-index: 50;
+                padding: 40px 16px;
+            }
+
+            .overlay.show {
+                display: flex;
+            }
+
+            .modal {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 14px;
+                width: 100%;
+                max-width: 560px;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+                animation: pop .14s ease-out;
+            }
+
+            @keyframes pop {
+                from {
+                    transform: translateY(-8px);
+                    opacity: 0;
+                }
+
+                to {
+                    transform: none;
+                    opacity: 1;
+                }
+            }
+
+            .modal-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 18px 20px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .modal-head h2 {
+                margin: 0;
+                font-size: 16px;
+            }
+
+            .modal-body {
+                padding: 20px;
+                max-height: 70vh;
+                overflow-y: auto;
+            }
+
+            .modal-foot {
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+                padding: 16px 20px;
+                border-top: 1px solid var(--border);
+            }
+
+            .x-close {
+                background: transparent;
+                border: none;
+                color: var(--muted);
+                font-size: 20px;
+                line-height: 1;
+                padding: 4px;
+                cursor: pointer;
+            }
+
+            .x-close:hover {
+                color: var(--text);
+            }
+
+            .dd {
+                position: relative;
+            }
+
+            .dd-toggle {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 9px 11px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: var(--bg);
+                color: var(--text);
+                font-size: 14px;
+                cursor: pointer;
+            }
+
+            .dd-toggle:hover {
+                border-color: var(--border-hi);
+            }
+
+            .dd-caret {
+                color: var(--muted);
+                font-size: 11px;
+                margin-left: 8px;
+            }
+
+            .dd-panel {
+                position: absolute;
+                z-index: 20;
+                top: calc(100% + 4px);
+                left: 0;
+                right: 0;
+                max-height: 240px;
+                overflow-y: auto;
+                background: var(--surface-2);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                padding: 4px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+            }
+
+            .dd-group {
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                color: var(--muted);
+                padding: 8px 8px 4px;
+            }
+
+            .dd-item {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 7px 8px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 14px;
+            }
+
+            .dd-item:hover {
+                background: var(--border);
+            }
+
+            .dd-item.selected {
+                background: rgba(246, 130, 31, .15);
+            }
+
+            .dd-pfp {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                flex-shrink: 0;
+            }
+
+            .dd-role-dot {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                flex-shrink: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--border);
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            .dd-tag {
+                margin-left: auto;
+                font-size: 11px;
+            }
+
+            .dd-note {
+                padding: 6px 8px;
+                line-height: 1.4;
+            }
+
+            @media (max-width: 680px) {
+                .list-row {
+                    grid-template-columns: 1fr;
+                    gap: 8px;
+                }
+
+                .row-actions {
+                    justify-content: flex-start;
+                }
+
+                .grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="topbar">
+            <div class="brand"><span class="dot"></span> Mail - Discord Notifier</div>
+            <div class="topbar-right">
+                <% if (gmailConnected) { %>
+                    <span class="pill ok"><span class="pdot"></span> Gmail verbunden</span>
+                <% } else { %>
+                    <span class="pill warn"><span class="pdot"></span> Gmail getrennt</span>
+                <% } %>
+                <form method="post" action="/logout"><button class="btn-ghost btn-sm">Logout</button></form>
+            </div>
+        </div>
+
+        <main>
+            <% if (!gmailConnected) { %>
+                <div class="card gmail-bar">
+                    <div class="left">
+                        <span class="pill warn"><span class="pdot"></span> nicht verbunden</span>
+                        <span class="muted">Verbinde dein Gmail-Konto (read-only), damit der Poller laufen kann.</span>
+                    </div>
+                    <a class="btn btn-primary" href="/oauth/login">Gmail verbinden</a>
+                </div>
+            <% } %>
+
+            <div class="page-head">
+                <div>
+                    <h1>Filter</h1>
+                    <div class="sub">
+                        <%= filters.length %> Filter ·
+                        <% if (gmailConnected) { %>Poller aktiv (alle 60s)<% } else { %>Poller wartet auf Gmail<% } %>
+                    </div>
+                </div>
+                <button class="btn-primary" id="openCreate">+ Filter erstellen</button>
+            </div>
+
+            <div class="card list">
+                <% if (filters.length === 0) { %>
+                    <div class="empty">
+                        <h3>Noch keine Filter</h3>
+                        <p>Lege deinen ersten Filter an, um Mails an einen Discord-Channel weiterzuleiten.</p>
+                        <button class="btn-primary" id="openCreate2">+ Filter erstellen</button>
+                    </div>
+                <% } else { %>
+                    <% filters.forEach((f) => { %>
+                        <div class="list-row">
+                            <div>
+                                <div class="row-name">
+                                    <span class="sdot <%= f.active ? 'on' : 'off' %>"></span>
+                                    <%= f.name %>
+                                </div>
+                                <div class="meta-line">
+                                    <span class="pill <%= f.active ? 'ok' : 'warn' %>" style="padding:1px 8px;">
+                                        <span class="pdot"></span>
+                                        <%= f.active ? 'aktiv' : 'inaktiv' %>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="col-label">Quelle</div>
+                                <% if (f.domain) { %>
+                                    <span class="chip"><%= f.domain %></span>
+                                <% } %>
+                                <% if (f.senders) { %>
+                                    <div class="meta-line"><%= f.senders %></div>
+                                <% } %>
+                                <% if (!f.domain && !f.senders) { %>
+                                    <span class="muted">—</span>
+                                <% } %>
+                            </div>
+
+                            <div>
+                                <div class="col-label">Ziel</div>
+                                <span class="chip">#<%= f.discord_channel_name %></span>
+                                <div class="meta-line">
+                                    Ping: <%= f.discord_ping || '—' %>
+                                </div>
+                            </div>
+
+                            <div class="row-actions">
+                                <form method="post" action="/filters/<%= f.id %>/toggle">
+                                    <button class="<%= f.active ? 'btn-ghost' : 'btn-primary' %> btn-sm">
+                                        <%= f.active ? 'Deaktivieren' : 'Aktivieren' %>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </main>
+
+        <!-- Create modal -->
+        <div class="overlay" id="createOverlay">
+            <div class="modal" role="dialog" aria-modal="true">
+                <form method="post" action="/filters">
+                    <div class="modal-head">
+                        <h2>Neuen Filter erstellen</h2>
+                        <button type="button" class="x-close" data-close>&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="field">
+                            <label>Name</label>
+                            <input name="name" placeholder="z.B. Nevio Inbox" required autofocus>
+                        </div>
+                        <div class="grid">
+                            <div class="field">
+                                <label>Domain (optional)</label>
+                                <input name="domain" placeholder="nevio.dev">
+                            </div>
+                            <div class="field">
+                                <label>Absender (kommagetrennt, optional)</label>
+                                <input name="senders" placeholder="xyz@nevio.dev, zyx@nevio.dev">
+                            </div>
+                        </div>
+                        <div class="grid">
+                            <div class="field">
+                                <label>Discord Channel-Name</label>
+                                <input name="discord_channel_name" placeholder="mail-nevio-dev" required>
+                            </div>
+                            <div class="field">
+                                <label>Kategorie (optional)</label>
+                                <select name="discord_category_id">
+                                    <option value="">— keine Kategorie —</option>
+                                    <% categories.forEach((c) => { %>
+                                        <option value="<%= c.id %>"><%= c.name %></option>
+                                    <% }) %>
+                                </select>
+                                <% if (categories.length === 0) { %>
+                                    <p class="muted" style="margin:6px 0 0;">Keine Kategorien gefunden (Discord verbunden?).</p>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label>Ping (optional)</label>
+                            <div class="dd" id="pingDropdown">
+                                <input type="hidden" name="discord_ping" id="pingValue" value="">
+                                <button type="button" class="dd-toggle" id="pingToggle">
+                                    <span id="pingLabel" class="muted">— kein Ping —</span>
+                                    <span class="dd-caret">▾</span>
+                                </button>
+                                <div class="dd-panel" id="pingPanel" hidden>
+                                    <div class="dd-item" data-value="" data-label="— kein Ping —">
+                                        <span class="muted">— kein Ping —</span>
+                                    </div>
+
+                                    <% if (mentionables.roles.length) { %>
+                                        <div class="dd-group">Rollen</div>
+                                        <% mentionables.roles.forEach((r) => { %>
+                                            <div class="dd-item" data-value="<%= r.mention %>" data-label="@<%= r.name %>">
+                                                <span class="dd-role-dot">@</span>
+                                                <span><%= r.name %></span>
+                                            </div>
+                                        <% }) %>
+                                    <% } %>
+
+                                    <% if (mentionables.users.length) { %>
+                                        <div class="dd-group">User</div>
+                                        <% mentionables.users.forEach((u) => { %>
+                                            <div class="dd-item" data-value="<%= u.mention %>" data-label="@<%= u.name %>">
+                                                <img class="dd-pfp" src="<%= u.avatar %>" alt="" loading="lazy">
+                                                <span><%= u.name %></span>
+                                                <span class="muted dd-tag"><%= u.tag %></span>
+                                            </div>
+                                        <% }) %>
+                                    <% } else if (!mentionables.membersAvailable) { %>
+                                        <div class="dd-group">User</div>
+                                        <div class="dd-note muted">„Server Members Intent" im Developer Portal aktivieren, um User zu pingen.</div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-foot">
+                        <button type="button" class="btn-ghost" data-close>Abbrechen</button>
+                        <button type="submit" class="btn-primary">Filter anlegen</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            // Open and close the create modal.
+            (function () {
+                const overlay = document.getElementById('createOverlay');
+                const open = () => overlay.classList.add('show');
+                const close = () => overlay.classList.remove('show');
+                ['openCreate', 'openCreate2'].forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) el.addEventListener('click', open);
+                });
+                overlay.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+                overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+            })();
+
+            // Custom ping dropdown.
+            (function () {
+                const dd = document.getElementById('pingDropdown');
+                if (!dd) return;
+                const toggle = document.getElementById('pingToggle');
+                const panel = document.getElementById('pingPanel');
+                const label = document.getElementById('pingLabel');
+                const value = document.getElementById('pingValue');
+
+                const closeDd = () => { panel.hidden = true; };
+
+                toggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    panel.hidden = !panel.hidden;
+                });
+
+                panel.querySelectorAll('.dd-item').forEach((item) => {
+                    item.addEventListener('click', () => {
+                        value.value = item.dataset.value || '';
+                        label.textContent = item.dataset.label;
+                        label.classList.toggle('muted', !item.dataset.value);
+                        panel.querySelectorAll('.dd-item').forEach((i) => i.classList.remove('selected'));
+                        item.classList.add('selected');
+                        closeDd();
+                    });
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!dd.contains(e.target)) closeDd();
+                });
+            })();
+        </script>
+    </body>
+</html>
